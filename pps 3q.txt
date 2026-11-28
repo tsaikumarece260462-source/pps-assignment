@@ -1,0 +1,69 @@
+
+#include <stdio.h>
+
+#define MAX 64
+
+typedef struct {
+int line;
+int shift;
+int batchCode;
+int defects;
+} Lot;
+
+int comesBefore(Lot a, Lot b) {
+if (a.defects != b.defects)
+return a.defects > b.defects;
+
+return a.batchCode < b.batchCode;
+}
+
+void rankLots(Lot lots[], int n) {
+Lot key;
+int i, j;
+
+// Stable insertion sort
+for (i = 1; i < n; i++) {
+key = lots[i];
+j = i - 1;
+
+while (j >= 0 && comesBefore(key, lots[j])) {
+lots[j + 1] = lots[j];
+j--;
+}
+
+lots[j + 1] = key;
+}
+
+printf("\nTop Three Eligible Lots:\n");
+
+int count = 0;
+
+for (i = 0; i < n && count < 3; i++) {
+if (lots[i].defects == -1)
+continue;
+
+printf("Rank: %d\n", count + 1);
+printf("Line: %d\n", lots[i].line);
+printf("Shift: %d\n", lots[i].shift);
+printf("Batch Code: %d\n", lots[i].batchCode);
+printf("Defects: %d\n\n", lots[i].defects);
+
+count++;
+}
+}
+
+int main() {
+Lot lots[] = {
+{1, 1, 105, 20},
+{1, 2, 102, 30},
+{2, 1, 103, 30},
+{2, 2, 104, -1},
+{3, 1, 101, 15}
+};
+
+int n = sizeof(lots) / sizeof(lots[0]);
+
+rankLots(lots, n);
+
+return 0;
+}

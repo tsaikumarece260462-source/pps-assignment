@@ -1,0 +1,109 @@
+
+#include <stdio.h>
+
+#define BAD_INPUT 1
+#define TOO_MANY_DEFECTS 2
+#define SAFETY_VETO 3
+#define ACCEPTED 0
+
+typedef struct {
+int maxSampleSize;
+double maxDefectRate;
+} Policy;
+
+int validateBatch(int sample, int defects) {
+if (sample <= 0 || defects < 0)
+return 0;
+
+if (defects > sample)
+return 0;
+
+return 1;
+}
+
+int calculateRate(
+int sample,
+int defects,
+double *rate
+) {
+if (sample <= 0)
+return 0;
+
+*rate = (double)defects / sample;
+
+return 1;
+}
+
+int batchDecision(
+int sample,
+int defects,
+int veto,
+Policy policy,
+double *rate,
+int *rejectCode
+) {
+if (!validateBatch(sample, defects)) {
+*rejectCode = BAD_INPUT;
+return 0;
+}
+
+if (veto != 0) {
+*rejectCode = SAFETY_VETO;
+return 0;
+}
+
+if (!calculateRate(sample, defects, rate)) {
+*rejectCode = BAD_INPUT;
+return 0;
+}
+
+if (*rate > policy.maxDefectRate ||
+sample > policy.maxSampleSize) {
+*rejectCode = TOO_MANY_DEFECTS;
+return 0;
+}
+
+*rejectCode = ACCEPTED;
+return 1;
+}
+
+int main() {
+Policy policy = {1000, 0.02};
+
+int sample, defects, veto;
+int acceptedTotal = 0;
+int rejectCode;
+
+double rate = 0.0;
+
+printf("Enter sample size: ");
+scanf("%d", &sample);
+
+printf("Enter defect count: ");
+scanf("%d", &defects);
+
+printf("Enter safety veto (0 or 1): ");
+scanf("%d", &veto);
+
+int result = batchDecision(
+sample,
+defects,
+veto,
+policy,
+&rate,
+&rejectCode
+);
+
+if (result) {
+acceptedTotal++;
+printf("Batch Accepted\n");
+} else {
+printf("Batch Rejected\n");
+}
+
+printf("Defect Rate: %.4f\n", rate);
+printf("Rejection Code: %d\n", rejectCode);
+printf("Accepted Total: %d\n", acceptedTotal);
+
+return 0;
+}s

@@ -1,0 +1,48 @@
+
+#include <stdio.h>
+
+typedef struct {
+int sampleSize;
+int defects;
+int safetyVeto;
+int policyVersion;
+int accepted;
+} Batch;
+
+int checkBatch(Batch b) {
+double rate;
+
+if (b.sampleSize <= 0)
+return 0;
+
+if (b.sampleSize <= 20)
+return 0;
+
+if (b.safetyVeto != 0)
+return 0;
+
+rate = (double)b.defects / b.sampleSize;
+
+return rate <= 0.02;
+}
+
+int main() {
+Batch b[3] = {
+{100, 1, 0, 1, 0},
+{50, 2, 0, 1, 0},
+{0, 0, 0, 2, 0}
+};
+
+for (int i = 0; i < 3; i++) {
+b[i].accepted = checkBatch(b[i]);
+
+printf("Batch %d: %s\n",
+i + 1,
+b[i].accepted ? "Accepted" : "Rejected");
+
+printf("Policy Version: %d\n",
+b[i].policyVersion);
+}
+
+return 0;
+}

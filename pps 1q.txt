@@ -1,0 +1,58 @@
+
+#include <stdio.h>
+
+#define MAX 100
+
+typedef struct {
+int code;
+int defects;
+} Batch;
+
+void findMinMax(Batch b[], int n) {
+int min = 999999, max = -1;
+int minPos = -1, maxPos = -1;
+
+for (int i = 0; i < n; i++) {
+if (b[i].defects == -1)
+continue;
+
+if (b[i].defects < min) {
+min = b[i].defects;
+minPos = i;
+}
+
+if (b[i].defects > max) {
+max = b[i].defects;
+maxPos = i;
+}
+}
+
+if (minPos == -1) {
+printf("No valid batches found.\n");
+return;
+}
+
+printf("Minimum defects: %d\n", min);
+printf("Batch code: %d\n", b[minPos].code);
+printf("Original position: %d\n", minPos);
+
+printf("Maximum defects: %d\n", max);
+printf("Batch code: %d\n", b[maxPos].code);
+printf("Original position: %d\n", maxPos);
+}
+
+int main() {
+Batch b[] = {
+{101, 20},
+{102, -1},
+{103, 5},
+{104, 30},
+{105, 5}
+};
+
+int n = sizeof(b) / sizeof(b[0]);
+
+findMinMax(b, n);
+
+return 0;
+}
